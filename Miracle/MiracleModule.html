@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miracle · 模块工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --miracle-primary: #165DFF;
+      --miracle-primary-light: #E8F3FF;
+      --miracle-primary-dark: #0E42D2;
+      --miracle-bg: #F7F8FA;
+      --miracle-card-bg: #FFFFFF;
+      --miracle-text-primary: #1D2129;
+      --miracle-text-secondary: #4E5969;
+      --miracle-text-tertiary: #86909C;
+      --miracle-border: #E5E6EB;
+      --miracle-shadow: rgba(22, 93, 255, 0.08);
+      --miracle-success: #00B42A;
+      --miracle-warning: #FF7D00;
+      --miracle-purple: #722ED1;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: var(--miracle-bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(22, 93, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 93, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--miracle-text-primary);
+      letter-spacing: 1px;
+    }
+
+    .brand-text .char-a {
+      color: #E53535;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1px solid var(--miracle-border);
+      border-radius: 8px;
+      background: var(--miracle-card-bg);
+      color: var(--miracle-text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      border-color: var(--miracle-primary);
+      color: var(--miracle-primary);
+      box-shadow: 0 2px 8px var(--miracle-shadow);
+    }
+
+    /* Module Header */
+    .module-header {
+      background: var(--miracle-card-bg);
+      border-radius: 14px;
+      padding: 32px;
+      margin-bottom: 24px;
+      border: 1px solid var(--miracle-border);
+      animation: fadeUp 0.5s ease both;
+      animation-delay: 0.1s;
+    }
+
+    .module-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .module-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: linear-gradient(135deg, var(--miracle-primary-light), rgba(22, 93, 255, 0.12));
+    }
+
+    .module-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--miracle-text-primary);
+    }
+
+    .module-subtitle {
+      font-size: 13px;
+      color: var(--miracle-text-tertiary);
+      margin-top: 4px;
+    }
+
+    .module-desc {
+      font-size: 14px;
+      color: var(--miracle-text-secondary);
+      line-height: 1.7;
+    }
+
+    .module-meta {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--miracle-text-tertiary);
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--miracle-bg);
+    }
+
+    .meta-tag .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .dot-green { background: var(--miracle-success); }
+    .dot-blue { background: var(--miracle-primary); }
+    .dot-orange { background: var(--miracle-warning); }
+
+    /* Content cards */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 700px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    .content-card {
+      background: var(--miracle-card-bg);
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--miracle-border);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .content-card:nth-child(1) { animation-delay: 0.2s; }
+    .content-card:nth-child(2) { animation-delay: 0.25s; }
+    .content-card:nth-child(3) { animation-delay: 0.3s; }
+    .content-card:nth-child(4) { animation-delay: 0.35s; }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--miracle-text-primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--miracle-primary);
+    }
+
+    /* Feature list */
+    .feature-list {
+      list-style: none;
+    }
+
+    .feature-list li {
+      padding: 8px 0;
+      font-size: 13px;
+      color: var(--miracle-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px dashed var(--miracle-border);
+    }
+
+    .feature-list li:last-child {
+      border-bottom: none;
+    }
+
+    .feature-list li::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--miracle-primary);
+      flex-shrink: 0;
+    }
+
+    /* Stats */
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: 8px;
+      background: var(--miracle-bg);
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--miracle-primary);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--miracle-text-tertiary);
+      margin-top: 4px;
+    }
+
+    /* Shortcut buttons */
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .shortcut-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--miracle-bg);
+      border: 1px solid transparent;
+      font-size: 12px;
+      color: var(--miracle-text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .shortcut-btn:hover {
+      border-color: var(--miracle-primary);
+      color: var(--miracle-primary);
+      background: var(--miracle-primary-light);
+      transform: translateY(-1px);
+    }
+
+    /* Full-width card */
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* Activity timeline */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: var(--miracle-border);
+      border-radius: 1px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -18px;
+      top: 14px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--miracle-primary);
+      border: 2px solid var(--miracle-primary-light);
+    }
+
+    .timeline-item:first-child::before {
+      background: var(--miracle-success);
+      border-color: rgba(0, 180, 42, 0.2);
+    }
+
+    .timeline-text {
+      font-size: 13px;
+      color: var(--miracle-text-secondary);
+    }
+
+    .timeline-time {
+      font-size: 11px;
+      color: var(--miracle-text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div id="app">
+    <div class="page-wrapper" v-if="moduleData">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="brand">
+          <span class="brand-text">Mir<span class="char-a">a</span>cle</span>
+        </div>
+        <button class="back-btn" @click="goBack">
+          <span>&larr;</span>
+          <span>返回角色详情</span>
+        </button>
+      </div>
+
+      <!-- Module Header -->
+      <div class="module-header">
+        <div class="module-icon-row">
+          <div class="module-icon-box">{{ moduleData.icon }}</div>
+          <div>
+            <div class="module-title">{{ moduleData.name }}</div>
+            <div class="module-subtitle">{{ moduleData.subtitle }}</div>
+          </div>
+        </div>
+        <div class="module-desc">{{ moduleData.desc }}</div>
+        <div class="module-meta">
+          <div class="meta-tag"><span class="dot dot-green"></span>服务正常</div>
+          <div class="meta-tag"><span class="dot dot-blue"></span>权限等级: {{ moduleData.level }}</div>
+          <div class="meta-tag"><span class="dot dot-orange"></span>当前角色: {{ moduleData.roleName }}</div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+        <!-- Features -->
+        <div class="content-card">
+          <div class="card-title">核心功能</div>
+          <ul class="feature-list">
+            <li v-for="f in moduleData.features" :key="f">{{ f }}</li>
+          </ul>
+        </div>
+
+        <!-- Stats -->
+        <div class="content-card">
+          <div class="card-title">数据概览</div>
+          <div class="stats-row">
+            <div class="stat-box" v-for="s in moduleData.stats" :key="s.label">
+              <div class="stat-num">{{ s.value }}</div>
+              <div class="stat-label">{{ s.label }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shortcuts -->
+        <div class="content-card">
+          <div class="card-title">快捷操作</div>
+          <div class="shortcut-grid">
+            <div class="shortcut-btn" v-for="s in moduleData.shortcuts" :key="s">{{ s }}</div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="content-card">
+          <div class="card-title">最近动态</div>
+          <div class="timeline">
+            <div class="timeline-item" v-for="a in moduleData.activities" :key="a.text">
+              <div class="timeline-text">{{ a.text }}</div>
+              <div class="timeline-time">{{ a.time }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, onMounted } = Vue
+
+    createApp({
+      setup() {
+        const moduleData = ref(null)
+        const fromRole = ref('')
+
+        const roleNames = {
+          engineer: '研发工程师',
+          pm: '产品经理',
+          tester: '测试工程师',
+          admin: '系统管理员'
+        }
+
+        const modulesDB = {
+          '需求管理': {
+            icon: '📋', subtitle: 'Requirements Management',
+            desc: '提供全生命周期需求管理能力，涵盖需求采集、分析、分解、追踪与变更控制，支持需求与设计、测试的双向追溯链路，确保需求落地可验证。',
+            features: ['需求条目创建与编辑', '需求树形分解与层级管理', '需求状态跟踪与审批流', '需求与测试用例关联追溯', '需求变更影响分析', '需求基线版本管理'],
+            stats: [{ value: '326', label: '总需求数' }, { value: '42', label: '进行中' }, { value: '94%', label: '闭环率' }],
+            shortcuts: ['新建需求', '导入需求', '需求报表', '变更申请'],
+            activities: [
+              { text: '张明提交了新需求 "整车OTA升级策略优化"', time: '10分钟前' },
+              { text: '需求 REQ-2045 状态变更为已评审', time: '1小时前' },
+              { text: '王芳发起了需求变更请求 CR-089', time: '3小时前' },
+              { text: '版本 V2.3 需求基线已锁定', time: '昨天 16:30' }
+            ]
+          },
+          '软件管理': {
+            icon: '💻', subtitle: 'Software Management',
+            desc: '管理整车软件开发全过程，包括代码仓库、构建流水线、版本分支、代码评审与集成发布，支持AUTOSAR/SOA规范的软件工程管理。',
+            features: ['代码仓库管理与权限', '构建流水线配置', '分支策略与合并管理', '代码评审与质量门禁', '持续集成/持续部署', '软件物料清单(SBOM)'],
+            stats: [{ value: '18', label: '活跃仓库' }, { value: '156', label: '本月提交' }, { value: '99.2%', label: '构建成功率' }],
+            shortcuts: ['查看仓库', '触发构建', '发起评审', '版本发布'],
+            activities: [
+              { text: 'feature/ota-v2 分支合并至 develop', time: '25分钟前' },
+              { text: '构建 #1892 完成，所有质量门禁通过', time: '1小时前' },
+              { text: '李强提交代码评审 MR-445', time: '2小时前' },
+              { text: 'V2.2.1 hotfix 版本已发布', time: '昨天 18:00' }
+            ]
+          },
+          'SOA设计器': {
+            icon: '🔗', subtitle: 'SOA Service Designer',
+            desc: '面向服务架构(SOA)的可视化设计工具，支持服务定义、接口契约设计、信号映射与服务编排，为整车通信架构提供图形化建模能力。',
+            features: ['服务接口可视化设计', '服务契约定义(IDL)', '信号矩阵映射配置', '服务依赖关系图', '服务版本与兼容性管理', '仿真验证接口'],
+            stats: [{ value: '64', label: '服务数' }, { value: '238', label: '接口数' }, { value: '12', label: '本周变更' }],
+            shortcuts: ['新建服务', '接口设计', '信号映射', '依赖分析'],
+            activities: [
+              { text: '新增服务 VehicleControl.BrakingAssist v1.2', time: '40分钟前' },
+              { text: '信号矩阵 SIG_MATRIX_03 更新完成', time: '3小时前' },
+              { text: '服务契约兼容性检查通过 (23/23)', time: '昨天 14:20' },
+              { text: '整车SOA架构评审会议纪要已归档', time: '昨天 10:00' }
+            ]
+          },
+          '信号管理': {
+            icon: '📡', subtitle: 'Signal Management',
+            desc: '管理整车电子电气系统的信号定义与通信矩阵，支持CAN/LIN/ETH等多总线信号配置，提供信号路由、网关映射与一致性校验功能。',
+            features: ['信号定义与属性管理', 'CAN/LIN/ETH矩阵配置', '信号路由规则设置', '网关信号映射', '信号一致性检查', 'DBC/ARXML导入导出'],
+            stats: [{ value: '4,521', label: '信号总数' }, { value: '86', label: '报文数' }, { value: '3', label: '待确认变更' }],
+            shortcuts: ['信号查询', '矩阵编辑', '一致性检查', '导出DBC'],
+            activities: [
+              { text: 'CAN_BODY_01 新增信号 SeatHeatLevel_FL', time: '15分钟前' },
+              { text: '网关路由规则 GW_RULE_17 已更新', time: '2小时前' },
+              { text: '信号矩阵一致性检查完成: 2个警告', time: '4小时前' },
+              { text: 'ETH_DIAG通道信号定义评审通过', time: '昨天 15:45' }
+            ]
+          },
+          '测试管理': {
+            icon: '🧪', subtitle: 'Test Management',
+            desc: '提供测试全生命周期管理，涵盖测试计划、用例设计、执行记录、缺陷跟踪与质量报表，支持手动与自动化测试协同管理。',
+            features: ['测试计划与策略管理', '测试用例设计与维护', '测试执行与结果记录', '缺陷跟踪与关联', '测试覆盖率分析', '自动化测试集成'],
+            stats: [{ value: '1,892', label: '用例总数' }, { value: '87%', label: '通过率' }, { value: '23', label: '活跃缺陷' }],
+            shortcuts: ['执行测试', '提交缺陷', '覆盖率报告', '回归套件'],
+            activities: [
+              { text: '回归测试套件 REG-V2.3 执行完成: 通过率 92%', time: '30分钟前' },
+              { text: '新缺陷 BUG-1034 已分配给研发团队', time: '1小时前' },
+              { text: '测试计划 TP-056 状态变更为执行中', time: '3小时前' },
+              { text: 'V2.2 版本测试报告已发布', time: '昨天 17:00' }
+            ]
+          },
+          '变更管理': {
+            icon: '🔄', subtitle: 'Change Management',
+            desc: '管控产品与工程变更的全流程，包括变更申请、影响评估、审批决策、实施跟踪与验证确认，确保变更受控有序推进。',
+            features: ['变更请求提交', '影响范围分析', '多级审批流程', '变更实施计划', '变更验证确认', '变更历史追溯'],
+            stats: [{ value: '45', label: '本月变更' }, { value: '8', label: '待审批' }, { value: '96%', label: '按期完成率' }],
+            shortcuts: ['发起变更', '审批列表', '影响分析', '变更报表'],
+            activities: [
+              { text: 'ECR-2023 刹车控制策略变更已通过评审', time: '20分钟前' },
+              { text: 'ECR-2019 影响分析报告已提交', time: '2小时前' },
+              { text: '变更 ECR-2015 实施完成，进入验证阶段', time: '5小时前' },
+              { text: '本周变更委员会会议已安排 (周四 14:00)', time: '昨天 09:30' }
+            ]
+          },
+          '配置管理': {
+            icon: '⚙️', subtitle: 'Configuration Management',
+            desc: '管理产品配置项的标识、版本控制与基线管理，确保产品配置的完整性、一致性和可追溯性，支持多变体配置管理。',
+            features: ['配置项标识与登记', '版本控制与分支', '基线建立与管理', '配置审计', '变体管理', '发布包管理'],
+            stats: [{ value: '234', label: '配置项' }, { value: '12', label: '活跃基线' }, { value: '99.8%', label: '一致性' }],
+            shortcuts: ['配置查询', '建立基线', '配置审计', '发布管理'],
+            activities: [
+              { text: '基线 BL-V2.3-RC1 已建立', time: '1小时前' },
+              { text: '配置审计 CA-067 完成: 无偏差', time: '4小时前' },
+              { text: '发布包 REL-2.2.1 已归档', time: '昨天 16:00' },
+              { text: '配置项 CI-CTRL-045 版本升级至 v3.1', time: '昨天 11:30' }
+            ]
+          },
+          'OTA管理': {
+            icon: '📦', subtitle: 'OTA Update Management',
+            desc: '管理整车OTA远程升级的全流程，涵盖升级包制作、策略配置、灰度发布、下发监控与回滚控制，保障远程升级安全可靠。',
+            features: ['升级包制作与签名', '升级策略配置', '灰度发布管理', '下发状态监控', '失败回滚机制', '升级报表与统计'],
+            stats: [{ value: '6', label: '待发布包' }, { value: '12.4万', label: '已升级车辆' }, { value: '99.7%', label: '成功率' }],
+            shortcuts: ['制作升级包', '发布管理', '状态监控', '回滚操作'],
+            activities: [
+              { text: 'OTA-V2.3-beta 灰度推送至 5% 车辆', time: '45分钟前' },
+              { text: '升级包 PKG-2023-11 签名验证通过', time: '2小时前' },
+              { text: '全量发布 V2.2.1 完成: 成功率 99.8%', time: '昨天 20:00' },
+              { text: '2台车辆升级失败已自动回滚', time: '昨天 19:45' }
+            ]
+          },
+          '项目管理': {
+            icon: '📊', subtitle: 'Project Management',
+            desc: '支撑汽车研发项目的计划、执行与监控，管理里程碑、任务分配、资源协调与风险跟踪，提供项目进度可视化大盘。',
+            features: ['项目计划与WBS', '里程碑管理', '任务分配与跟踪', '资源负载管理', '风险与问题管理', '项目报表与大盘'],
+            stats: [{ value: '5', label: '进行中项目' }, { value: '87%', label: '里程碑达成' }, { value: '3', label: '风险项' }],
+            shortcuts: ['项目大盘', '新建任务', '甘特图', '风险登记'],
+            activities: [
+              { text: '里程碑 MS-07 "集成测试完成" 已达成', time: '1小时前' },
+              { text: '项目 PRJ-EEA-V3 周报已发布', time: '3小时前' },
+              { text: '新风险项: 供应商芯片交期延迟2周', time: '昨天 14:00' },
+              { text: '任务 TSK-892 从王强移交至李敏', time: '昨天 11:00' }
+            ]
+          },
+          '版本管理': {
+            icon: '🏷️', subtitle: 'Version Management',
+            desc: '管理软件产品的版本发布计划、版本树、分支策略与发布流程，支持多产品线并行版本管理与版本间差异比对。',
+            features: ['版本计划与路线图', '版本树管理', '分支策略配置', '发布审批流程', '版本差异比对', '版本回退管理'],
+            stats: [{ value: '8', label: '活跃版本' }, { value: '3', label: '待发布' }, { value: '24', label: '历史版本' }],
+            shortcuts: ['版本规划', '创建版本', '差异比对', '发布审批'],
+            activities: [
+              { text: 'V2.3.0-RC2 已创建，等待集成测试', time: '2小时前' },
+              { text: 'V2.2.1 正式发布审批通过', time: '5小时前' },
+              { text: 'hotfix/brake-logic 合入 V2.2.x 维护分支', time: '昨天 16:30' },
+              { text: 'V2.4 版本路线图已更新', time: '昨天 10:00' }
+            ]
+          },
+          'BOM管理': {
+            icon: '📦', subtitle: 'BOM Management',
+            desc: '管理电子电气系统的软硬件物料清单(BOM)，支持EBOM/MBOM多视图管理、BOM比对、物料变更联动与供应链协同。',
+            features: ['EBOM/MBOM多视图', 'BOM层级结构管理', 'BOM版本比对', '物料变更联动', '替代物料管理', '供应商物料映射'],
+            stats: [{ value: '1,245', label: '物料数' }, { value: '56', label: '本月变更' }, { value: '98%', label: '数据完整率' }],
+            shortcuts: ['BOM查询', '比对分析', '物料变更', '导出报表'],
+            activities: [
+              { text: 'EBOM-ECU-035 新增物料 MCU_TC397', time: '1小时前' },
+              { text: 'BOM比对: V2.2→V2.3 差异报告已生成', time: '4小时前' },
+              { text: '物料 FLASH_256M 触发替代料审批', time: '昨天 15:00' },
+              { text: '供应商A芯片物料映射已更新', time: '昨天 10:30' }
+            ]
+          },
+          '缺陷管理': {
+            icon: '🐛', subtitle: 'Defect Management',
+            desc: '管理软件缺陷的全生命周期，从发现、分类、分配、修复到验证关闭，支持缺陷趋势分析与质量度量统计。',
+            features: ['缺陷提交与分类', '严重度/优先级管理', '缺陷分配与流转', '修复验证与关闭', '缺陷趋势分析', '质量度量报表'],
+            stats: [{ value: '23', label: '待修复' }, { value: '156', label: '本月关闭' }, { value: '2.1天', label: '平均修复时间' }],
+            shortcuts: ['提交缺陷', '我的缺陷', '趋势报表', '质量大盘'],
+            activities: [
+              { text: 'BUG-1034 [Critical] 刹车信号丢失已分配', time: '20分钟前' },
+              { text: 'BUG-1029 修复验证通过，已关闭', time: '1小时前' },
+              { text: '本周缺陷趋势: 新增12/关闭18，收敛中', time: '3小时前' },
+              { text: 'V2.2 缺陷报告: 总计45个，关闭率89%', time: '昨天 17:30' }
+            ]
+          },
+          '用例管理': {
+            icon: '📝', subtitle: 'Test Case Management',
+            desc: '管理测试用例的创建、维护、组织与复用，支持用例模板、参数化用例、用例库分层管理与需求覆盖追溯。',
+            features: ['用例创建与编辑', '用例模板管理', '用例树形组织', '参数化用例', '需求覆盖追溯', '用例评审与基线'],
+            stats: [{ value: '1,892', label: '用例总数' }, { value: '76%', label: '需求覆盖率' }, { value: '124', label: '本月新增' }],
+            shortcuts: ['新建用例', '用例库', '覆盖分析', '评审管理'],
+            activities: [
+              { text: '新增用例 TC-2345 "OTA中断恢复验证"', time: '30分钟前' },
+              { text: '用例评审 CR-023 通过: 15条用例已基线化', time: '2小时前' },
+              { text: '需求 REQ-089 覆盖率从 60%→85%', time: '4小时前' },
+              { text: '自动化用例库同步完成: 新增32条', time: '昨天 16:00' }
+            ]
+          },
+          '系统管理': {
+            icon: '🔧', subtitle: 'System Administration',
+            desc: '平台系统级管理功能，包括系统参数配置、服务监控、日志管理、定时任务与系统健康度监控。',
+            features: ['系统参数配置', '服务状态监控', '系统日志管理', '定时任务调度', '系统健康度看板', '缓存与性能管理'],
+            stats: [{ value: '99.9%', label: '系统可用率' }, { value: '45ms', label: '平均响应' }, { value: '0', label: '告警数' }],
+            shortcuts: ['系统配置', '服务监控', '日志查看', '任务调度'],
+            activities: [
+              { text: '系统健康检查通过: 所有服务正常', time: '5分钟前' },
+              { text: '定时任务 JOB-数据备份 执行成功', time: '凌晨 03:00' },
+              { text: '系统参数 MAX_UPLOAD_SIZE 已调整为 200MB', time: '昨天 14:00' },
+              { text: '缓存清理完成，释放 2.3GB 空间', time: '昨天 09:00' }
+            ]
+          },
+          '用户管理': {
+            icon: '👥', subtitle: 'User Management',
+            desc: '管理平台用户账号、组织架构与角色分配，支持用户生命周期管理、批量导入、单点登录集成与活跃度分析。',
+            features: ['用户账号管理', '组织架构维护', '角色分配', '批量用户导入', 'SSO单点登录', '用户活跃度分析'],
+            stats: [{ value: '342', label: '注册用户' }, { value: '286', label: '活跃用户' }, { value: '15', label: '今日登录' }],
+            shortcuts: ['新建用户', '组织架构', '角色管理', '活跃报表'],
+            activities: [
+              { text: '新用户 赵雪 已加入研发中心', time: '1小时前' },
+              { text: '部门 "智能座舱组" 组织架构已更新', time: '3小时前' },
+              { text: '批量导入 12 名实习生账号完成', time: '昨天 15:00' },
+              { text: 'SSO集成: 企业微信登录已启用', time: '昨天 10:00' }
+            ]
+          },
+          '权限配置': {
+            icon: '🔐', subtitle: 'Permission Configuration',
+            desc: '配置平台角色权限策略，支持RBAC权限模型、细粒度功能权限、数据权限与审批流权限的灵活组合配置。',
+            features: ['角色权限定义', 'RBAC权限模型', '功能权限配置', '数据权限规则', '审批流权限', '权限继承与互斥'],
+            stats: [{ value: '8', label: '角色数' }, { value: '156', label: '权限项' }, { value: '24', label: '策略规则' }],
+            shortcuts: ['角色列表', '权限矩阵', '策略规则', '权限审计'],
+            activities: [
+              { text: '角色 "外部供应商" 权限策略已更新', time: '2小时前' },
+              { text: '新增数据权限规则: 项目级数据隔离', time: '5小时前' },
+              { text: '权限审计: 发现3个过期授权已自动回收', time: '昨天 14:00' },
+              { text: '功能权限 "批量删除" 限制为管理员角色', time: '昨天 11:00' }
+            ]
+          },
+          '审计日志': {
+            icon: '📜', subtitle: 'Audit Logging',
+            desc: '记录平台所有关键操作的审计日志，支持操作追溯、异常行为检测、合规审计与日志归档策略管理。',
+            features: ['操作日志记录', '登录日志管理', '异常行为检测', '合规审计报表', '日志检索与导出', '日志归档策略'],
+            stats: [{ value: '1.2M', label: '本月日志' }, { value: '0', label: '异常事件' }, { value: '90天', label: '保留期' }],
+            shortcuts: ['日志检索', '异常告警', '审计报表', '归档配置'],
+            activities: [
+              { text: '安全扫描完成: 无异常登录行为', time: '1小时前' },
+              { text: '合规审计报表 (Q2) 已自动生成', time: '今天 08:00' },
+              { text: '日志归档: 2024-Q1 数据已归档至冷存储', time: '昨天 02:00' },
+              { text: '新增审计规则: 敏感数据批量导出告警', time: '前天 16:00' }
+            ]
+          },
+          '数据备份': {
+            icon: '💾', subtitle: 'Data Backup',
+            desc: '管理平台数据备份与恢复策略，支持全量/增量备份、定时备份计划、异地容灾与备份完整性校验。',
+            features: ['全量备份管理', '增量备份配置', '定时备份计划', '备份完整性校验', '数据恢复操作', '异地容灾同步'],
+            stats: [{ value: '2.4TB', label: '备份总量' }, { value: '100%', label: '校验通过' }, { value: '4h', label: 'RPO' }],
+            shortcuts: ['立即备份', '恢复数据', '备份计划', '校验报告'],
+            activities: [
+              { text: '每日全量备份完成: 数据校验通过', time: '凌晨 04:00' },
+              { text: '增量备份 #4521 完成 (大小: 1.2GB)', time: '12:00' },
+              { text: '异地容灾同步完成: 延迟 < 1分钟', time: '昨天 22:00' },
+              { text: '备份策略已调整: RPO从6h缩短至4h', time: '前天 15:00' }
+            ]
+          }
+        }
+
+        onMounted(() => {
+          const params = new URLSearchParams(window.location.search)
+          const moduleName = params.get('module') || ''
+          fromRole.value = params.get('from') || ''
+
+          const data = modulesDB[moduleName]
+          if (data) {
+            moduleData.value = {
+              ...data,
+              name: moduleName,
+              level: getLevel(moduleName, fromRole.value),
+              roleName: roleNames[fromRole.value] || fromRole.value
+            }
+          }
+        })
+
+        function getLevel(moduleName, role) {
+          const adminModules = {
+            engineer: ['软件管理', 'SOA设计器', '信号管理'],
+            pm: ['需求管理'],
+            tester: ['测试管理', '缺陷管理', '用例管理'],
+            admin: ['系统管理', '用户管理', '权限配置', '审计日志']
+          }
+          const writeModules = {
+            engineer: ['需求管理'],
+            pm: ['项目管理', '变更管理', '版本管理'],
+            tester: [],
+            admin: ['配置管理', '数据备份']
+          }
+          if (adminModules[role] && adminModules[role].includes(moduleName)) return 'Admin'
+          if (writeModules[role] && writeModules[role].includes(moduleName)) return 'R/W'
+          return 'R'
+        }
+
+        function goBack() {
+          window.location.href = 'MiracleRoleDetail.html?role=' + fromRole.value
+        }
+
+        return { moduleData, goBack }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>

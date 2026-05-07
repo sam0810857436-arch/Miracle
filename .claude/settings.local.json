@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__feishu-mcp-pro__calendar_ops",
+      "mcp__feishu-mcp-pro__task_ops",
+      "mcp__feishu-mcp-pro__search_docs",
+      "mcp__feishu-mcp-pro__doc_read",
+      "mcp__feishu-mcp-pro__user_info",
+      "mcp__feishu-mcp-pro__doc_create",
+      "WebFetch(domain:agentskill.sh)",
+      "PowerShell(New-Item -ItemType Directory -Path \"$env:USERPROFILE\\\\.claude\\\\skills\\\\duckduckgo-websearch\\\\scripts\" -Force; New-Item -ItemType Directory -Path \"$env:USERPROFILE\\\\.claude\\\\skills\\\\duckduckgo-websearch\\\\references\" -Force)",
+      "PowerShell(node \"$env:USERPROFILE\\\\.claude\\\\skills\\\\duckduckgo-websearch\\\\scripts\\\\ddg_search.js\" \"DuckDuckGo search test\")",
+      "PowerShell(if \\(!\\(Test-Path \"D:\\\\作品集\"\\)\\) { New-Item -ItemType Directory -Path \"D:\\\\作品集\" -Force }; Copy-Item \"d:\\\\用户角色界面\\\\neural-circuitry.html\" \"D:\\\\作品集\\\\neural-circuitry.html\" -Force)",
+      "Bash(not exist *)"
+    ]
+  }
+}

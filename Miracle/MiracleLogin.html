@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miracle · 用户登录</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --miracle-primary: #165DFF;
+      --miracle-primary-light: #E8F3FF;
+      --miracle-primary-dark: #0E42D2;
+      --miracle-bg: #F7F8FA;
+      --miracle-card-bg: #FFFFFF;
+      --miracle-text-primary: #1D2129;
+      --miracle-text-secondary: #4E5969;
+      --miracle-text-tertiary: #86909C;
+      --miracle-border: #E5E6EB;
+      --miracle-shadow: rgba(22, 93, 255, 0.08);
+      --miracle-glow: rgba(22, 93, 255, 0.25);
+      --miracle-danger: #F53F3F;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .login-page {
+      position: relative;
+      min-height: 100vh;
+      background: var(--miracle-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(22, 93, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 93, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .bg-radial {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(22, 93, 255, 0.06) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .login-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      padding: 0 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-card {
+      background: var(--miracle-card-bg);
+      border: 1px solid var(--miracle-border);
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.06), 0 2px 12px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+    }
+
+    .card-light-bar {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--miracle-primary), transparent);
+      opacity: 0.6;
+    }
+
+    .card-content {
+      padding: 48px 40px 40px;
+    }
+
+    @media (max-width: 480px) {
+      .card-content {
+        padding: 36px 24px 32px;
+      }
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--miracle-primary);
+      text-transform: uppercase;
+    }
+
+    .brand-icon {
+      font-size: 11px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .login-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--miracle-text-primary);
+      margin: 0 0 8px;
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: var(--miracle-text-tertiary);
+      margin: 0;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--miracle-text-primary);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px;
+      font-size: 15px;
+      color: var(--miracle-text-primary);
+      background: var(--miracle-bg);
+      border: 1px solid var(--miracle-border);
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .form-input::placeholder {
+      color: var(--miracle-text-tertiary);
+    }
+
+    .form-input:focus {
+      border-color: var(--miracle-primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--miracle-shadow);
+    }
+
+    .form-input.is-error {
+      border-color: var(--miracle-danger);
+      box-shadow: 0 0 0 3px rgba(245, 63, 63, 0.08);
+    }
+
+    .form-error {
+      font-size: 12px;
+      color: var(--miracle-danger);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .form-error.is-visible {
+      display: block;
+    }
+
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .remember-me {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--miracle-text-secondary);
+      cursor: pointer;
+    }
+
+    .remember-me input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--miracle-primary);
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      font-size: 14px;
+      color: var(--miracle-primary);
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .forgot-link:hover {
+      opacity: 0.75;
+    }
+
+    .login-btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--miracle-primary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .login-btn:hover {
+      background: var(--miracle-primary-dark);
+      box-shadow: 0 6px 20px var(--miracle-glow);
+      transform: translateY(-1px);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .login-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .login-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--miracle-text-tertiary);
+    }
+
+    .login-footer a {
+      color: var(--miracle-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .login-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .copyright {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-top: 32px;
+      font-size: 12px;
+      color: var(--miracle-text-tertiary);
+      opacity: 0.7;
+    }
+
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--miracle-text-primary);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="login-page">
+      <div class="bg-grid"></div>
+      <div class="bg-radial"></div>
+
+      <div class="login-container">
+        <div class="login-card">
+          <div class="card-light-bar"></div>
+          <div class="card-content">
+            <header class="login-header">
+              <div class="brand-mark">
+                <span class="brand-icon">&#9670;</span>
+                <span>MIRACLE</span>
+              </div>
+              <h1 class="login-title">欢迎回来</h1>
+              <p class="login-subtitle">登录您的账号以继续</p>
+            </header>
+
+            <form @submit.prevent="handleLogin">
+              <div class="form-group">
+                <label class="form-label">账号</label>
+                <input
+                  class="form-input"
+                  :class="{ 'is-error': errors.username }"
+                  type="text"
+                  v-model="form.username"
+                  placeholder="请输入用户名或邮箱"
+                  @input="errors.username = ''"
+                />
+                <div class="form-error" :class="{ 'is-visible': errors.username }">{{ errors.username }}</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">密码</label>
+                <input
+                  class="form-input"
+                  :class="{ 'is-error': errors.password }"
+                  type="password"
+                  v-model="form.password"
+                  placeholder="请输入密码"
+                  @input="errors.password = ''"
+                />
+                <div class="form-error" :class="{ 'is-visible': errors.password }">{{ errors.password }}</div>
+              </div>
+
+              <div class="form-options">
+                <label class="remember-me">
+                  <input type="checkbox" v-model="form.remember" />
+                  <span>记住登录</span>
+                </label>
+                <a class="forgot-link" @click="showToast('请联系管理员重置密码')">忘记密码？</a>
+              </div>
+
+              <button class="login-btn" type="submit" :disabled="loading">
+                <span v-if="!loading">登录</span>
+                <span v-if="!loading">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </span>
+                <div v-if="loading" class="spinner"></div>
+              </button>
+            </form>
+
+            <div class="login-footer">
+              还没有账号？<a @click="showToast('请联系管理员开通账号')">申请注册</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="copyright">
+          &copy; 2026 Miracle Platform &middot; 整车EEA研发协作平台
+        </div>
+      </div>
+
+      <div class="toast" :class="{ 'is-visible': toast.visible }">{{ toast.message }}</div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp, ref, reactive } = Vue
+
+    createApp({
+      setup() {
+        const form = reactive({
+          username: '',
+          password: '',
+          remember: false
+        })
+        const errors = reactive({
+          username: '',
+          password: ''
+        })
+        const loading = ref(false)
+        const toast = reactive({ visible: false, message: '' })
+
+        function showToast(msg) {
+          toast.message = msg
+          toast.visible = true
+          setTimeout(() => { toast.visible = false }, 2500)
+        }
+
+        function handleLogin() {
+          let valid = true
+
+          if (!form.username.trim()) {
+            errors.username = '请输入用户名或邮箱'
+            valid = false
+          }
+          if (!form.password) {
+            errors.password = '请输入密码'
+            valid = false
+          }
+
+          if (!valid) return
+
+          if (form.username.trim() !== '111' || form.password !== '111') {
+            errors.password = '账号或密码错误'
+            return
+          }
+
+          loading.value = true
+          setTimeout(() => {
+            loading.value = false
+            window.location.href = 'MiracleRoleSelect.html'
+          }, 1200)
+        }
+
+        return { form, errors, loading, toast, showToast, handleLogin }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>

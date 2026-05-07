@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miracle汽车研发协同平台 - 角色选择</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand-blue: #165DFF;
+  --brand-blue-hover: #306FFF;
+  --brand-blue-light: #E8F0FF;
+  --brand-blue-bg: #F2F7FF;
+  --brand-coral: #031cfc;
+  --brand-coral-hover: #F76560;
+  --brand-orange: #FF7D00;
+  --brand-orange-bg: #FFF7E8;
+  --brand-orange-border: #FFE4BA;
+  --surface-bg: #F7F8FA;
+  --surface-white: #FFFFFF;
+  --text-primary: #1D2129;
+  --text-regular: #4E5969;
+  --text-secondary: #86909C;
+  --text-disabled: #C9CDD4;
+  --border-color: #E5E6EB;
+  --border-light: #F2F3F5;
+  --green-status: #00B42A;
+  --purple-accent: #722ED1;
+  --purple-bg: #F5E8FF;
+  --teal-accent: #0FC6C2;
+  --teal-bg: #E8FFFB;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.03);
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-card-hover: 0 8px 24px rgba(22,93,255,0.1), 0 2px 8px rgba(0,0,0,0.04);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  min-height: 100vh;
+  background: var(--surface-bg);
+  -webkit-font-smoothing: antialiased;
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* Subtle background atmosphere */
+.bg-atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-atmosphere::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(22, 93, 255, 0.03) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: floatOrb 20s ease-in-out infinite;
+}
+
+.bg-atmosphere::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  left: -10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(15, 198, 194, 0.025) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: floatOrb 25s ease-in-out infinite reverse;
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 15px) scale(0.95); }
+}
+
+/* Top navigation bar */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--surface-white);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  z-index: 100;
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(8px);
+  background: rgba(255,255,255,0.95);
+}
+
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Outfit', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+  user-select: none;
+  line-height: 1;
+}
+
+.brand-logo .char-a {
+  color: var(--brand-coral);
+}
+
+.nav-separator {
+  width: 1px;
+  height: 16px;
+  background: var(--border-color);
+  margin: 0 16px;
+}
+
+.nav-module {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.nav-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-regular);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-project:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+}
+
+.nav-project svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  transition: transform 0.2s;
+}
+
+.nav-project:hover svg {
+  transform: rotate(180deg);
+}
+
+.top-bar-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.env-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--brand-orange);
+}
+
+.env-notice .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-orange);
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.env-notice span {
+  color: var(--brand-orange);
+}
+
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-helper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--brand-blue);
+  transition: all 0.2s ease;
+}
+
+.ai-helper:hover {
+  background: var(--brand-blue-bg);
+  transform: translateY(-px);
+}
+
+.ai-helper .ai-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.top-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.top-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.top-icon-btn:hover {
+  background: var(--surface-bg);
+  transform: translateY(-1px);
+}
+
+.top-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--text-secondary);
+  transition: fill 0.2s;
+}
+
+.top-icon-btn:hover svg {
+  fill: var(--brand-blue);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-left: 4px;
+}
+
+.user-info:hover {
+  background: var(--surface-bg);
+}
+
+.user-info span {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.user-info svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--text-secondary);
+}
+
+/* Main content area */
+.main-content {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 100px 32px 60px;
+  min-height: 100vh;
+}
+
+/* Page header */
+.page-header {
+  margin-bottom: 36px;
+  animation: slideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.breadcrumb a:hover {
+  color: var(--brand-blue);
+}
+
+.breadcrumb .sep {
+  color: var(--text-disabled);
+}
+
+.breadcrumb .current {
+  color: var(--text-primary);
+}
+
+.page-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+
+.page-title-icon {
+  width: 24px;
+  height: 24px;
+  fill: var(--text-secondary);
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Roles grid */
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.role-card {
+  background: var(--surface-white);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px 20px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  user-select: none;
+  overflow: hidden;
+  animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.role-card:nth-child(1) { animation-delay: 0.08s; }
+.role-card:nth-child(2) { animation-delay: 0.16s; }
+.role-card:nth-child(3) { animation-delay: 0.24s; }
+.role-card:nth-child(4) { animation-delay: 0.32s; }
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Card shimmer effect on hover */
+.role-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(22, 93, 255, 0.03),
+    transparent
+  );
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+
+.role-card:hover::before {
+  left: 100%;
+}
+
+/* Top accent line */
+.role-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--brand-blue);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.role-card:hover::after {
+  transform: scaleX(1);
+}
+
+.role-card.selected::after {
+  transform: scaleX(1);
+}
+
+.role-card:hover {
+  border-color: rgba(22, 93, 255, 0.3);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-4px);
+}
+
+.role-card.selected {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 1px var(--brand-blue), 0 8px 24px rgba(22,93,255,0.12);
+  background: var(--brand-blue-bg);
+}
+
+/* Check indicator */
+.check-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  background: var(--brand-blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.5) rotate(-90deg);
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-indicator svg {
+  width: 12px;
+  height: 12px;
+  fill: #fff;
+}
+
+.role-card.selected .check-indicator {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Role icon */
+.role-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+
+.role-icon svg {
+  width: 24px;
+  height: 24px;
+  transition: all 0.3s ease;
+}
+
+.role-icon.engineer { background: var(--brand-blue-light); }
+.role-icon.engineer svg { fill: var(--brand-blue); }
+
+.role-icon.product { background: var(--purple-bg); }
+.role-icon.product svg { fill: var(--purple-accent); }
+
+.role-icon.tester { background: var(--teal-bg); }
+.role-icon.tester svg { fill: var(--teal-accent); }
+
+.role-icon.admin { background: var(--brand-orange-bg); }
+.role-icon.admin svg { fill: var(--brand-orange); }
+
+.role-card:hover .role-icon {
+  transform: scale(1.08);
+}
+
+.role-card.selected .role-icon {
+  transform: scale(1.05);
+}
+
+.role-card.selected .role-icon.engineer {
+  background: var(--brand-blue);
+  box-shadow: 0 4px 12px rgba(22, 93, 255, 0.3);
+}
+.role-card.selected .role-icon.engineer svg { fill: #fff; }
+
+.role-card.selected .role-icon.product {
+  background: var(--purple-accent);
+  box-shadow: 0 4px 12px rgba(114, 46, 209, 0.3);
+}
+.role-card.selected .role-icon.product svg { fill: #fff; }
+
+.role-card.selected .role-icon.tester {
+  background: var(--teal-accent);
+  box-shadow: 0 4px 12px rgba(15, 198, 194, 0.3);
+}
+.role-card.selected .role-icon.tester svg { fill: #fff; }
+
+.role-card.selected .role-icon.admin {
+  background: var(--brand-orange);
+  box-shadow: 0 4px 12px rgba(255, 125, 0, 0.3);
+}
+.role-card.selected .role-icon.admin svg { fill: #fff; }
+
+/* Role text */
+.role-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  transition: color 0.2s;
+}
+
+.role-card:hover .role-name {
+  color: var(--brand-blue);
+}
+
+.role-card.selected .role-name {
+  color: var(--brand-blue);
+}
+
+.role-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 16px;
+  min-height: 40px;
+}
+
+/* Permission tags */
+.role-perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  min-height: 24px;
+}
+
+.perm-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-bg);
+  color: var(--text-regular);
+  font-weight: 400;
+  border: 1px solid var(--border-light);
+  transition: all 0.25s ease;
+}
+
+.role-card:hover .perm-tag {
+  background: rgba(22, 93, 255, 0.04);
+  border-color: rgba(22, 93, 255, 0.1);
+}
+
+.role-card.selected .perm-tag {
+  background: rgba(22, 93, 255, 0.08);
+  border-color: rgba(22, 93, 255, 0.2);
+  color: var(--brand-blue);
+}
+
+/* Enter button */
+.enter-btn {
+  width: 100%;
+  height: 36px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid var(--border-color);
+  background: var(--surface-white);
+  color: var(--text-regular);
+  outline: none;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.enter-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.enter-btn:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+  background: var(--brand-blue-bg);
+}
+
+.enter-btn:hover svg {
+  transform: translateX(3px);
+}
+
+.role-card.selected .enter-btn {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(22, 93, 255, 0.25);
+}
+
+.role-card.selected .enter-btn:hover {
+  background: var(--brand-blue-hover);
+  border-color: var(--brand-blue-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(22, 93, 255, 0.35);
+}
+
+.role-card.selected .enter-btn:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 1px 4px rgba(22, 93, 255, 0.2);
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+  animation: slideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+
+.back-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+
+.back-link:hover {
+  color: var(--brand-blue);
+  background: var(--brand-blue-bg);
+}
+
+.back-link svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  transition: transform 0.2s ease;
+}
+
+.back-link:hover svg {
+  transform: translateX(-3px);
+}
+
+.footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-disabled);
+}
+
+.footer-meta .version-tag {
+  font-family: 'Outfit', monospace;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-bg);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+/* Selection ripple effect */
+@keyframes selectRipple {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 93, 255, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(22, 93, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 93, 255, 0);
+  }
+}
+
+.role-card.just-selected {
+  animation: selectRipple 0.5s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .roles-grid { grid-template-columns: repeat(2, 1fr); }
+  .main-content { max-width: 640px; }
+}
+
+@media (max-width: 600px) {
+  .roles-grid { grid-template-columns: 1fr; }
+  .main-content { padding: 80px 16px 32px; }
+  .page-title { font-size: 18px; }
+  .top-bar { padding: 0 12px; }
+  .top-bar-center { display: none; }
+  .ai-helper { display: none; }
+  .nav-project { display: none; }
+  .footer { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-atmosphere"></div>
+
+<!-- Top bar matching Miracle platform chrome -->
+<div class="top-bar">
+  <div class="top-bar-left">
+    <div class="brand-logo">Mir<span class="char-a">a</span>cle</div>
+    <div class="nav-separator"></div>
+    <span class="nav-module">需求管理</span>
+    <div class="nav-project">
+      MiEEA
+      <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+    </div>
+  </div>
+
+  <div class="top-bar-center">
+    <div class="ai-helper">
+      <svg class="ai-icon" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#165DFF" stroke-width="1.5" fill="none"/>
+        <path d="M8 12h8M12 8v8" stroke="#165DFF" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      AI小苏问答 &gt;
+    </div>
+    <div class="env-notice">
+      <div class="dot"></div>
+      <span>当前为测试环境，操作数据不会同步到生产环境</span>
+    </div>
+  </div>
+
+  <div class="top-bar-right">
+    <div class="top-icons">
+      <div class="top-icon-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      </div>
+      <div class="top-icon-btn">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+      </div>
+      <div class="top-icon-btn">
+        <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+      </div>
+    </div>
+    <div class="user-info">
+      <span>马清荃</span>
+      <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a href="#">工作台</a>
+      <span class="sep">/</span>
+      <span class="current">角色选择</span>
+    </div>
+    <div class="page-title-row">
+      <svg class="page-title-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      <h1 class="page-title">选择您的工作角色</h1>
+    </div>
+    <p class="page-subtitle">根据您的职责选择对应角色，进入专属工作台视图</p>
+  </div>
+
+  <div class="roles-grid" id="rolesGrid"></div>
+
+  <div class="footer">
+    <button class="back-link" onclick="backToLogin()">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      返回登录
+    </button>
+    <div class="footer-meta">
+      <span>MiEEA</span>
+      <span class="version-tag">v3.2.1</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const roles = [
+  {
+    id: 'engineer',
+    name: '研发工程师',
+    description: '负责汽车软件研发、代码编写与技术方案设计',
+    perms: ['需求开发', '软件管理', 'SOA设计'],
+    path: '/workbench/engineer',
+    icon: `<svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>`
+  },
+  {
+    id: 'product',
+    name: '产品经理',
+    description: '负责产品需求分析、功能规划与项目管理协调',
+    perms: ['需求管理', '项目管理', '变更管理'],
+    path: '/workbench/product',
+    icon: `<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>`
+  },
+  {
+    id: 'tester',
+    name: '测试工程师',
+    description: '负责软件测试执行、质量保障与缺陷跟踪',
+    perms: ['测试管理', '缺陷跟踪', '用例执行'],
+    path: '/workbench/tester',
+    icon: `<svg viewBox="0 0 24 24"><path d="M19.8 18.4L14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z"/></svg>`
+  },
+  {
+    id: 'admin',
+    name: '系统管理员',
+    description: '负责系统配置、用户权限管理与平台运维',
+    perms: ['用户管理', '权限配置', '系统设置'],
+    path: '/workbench/admin',
+    icon: `<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`
+  }
+];
+
+let selectedId = null;
+
+function render() {
+  const grid = document.getElementById('rolesGrid');
+  grid.innerHTML = roles.map(role => `
+    <div class="role-card ${selectedId === role.id ? 'selected' : ''}" onclick="selectRole('${role.id}')">
+      <div class="check-indicator">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+      <div class="role-icon ${role.id}">${role.icon}</div>
+      <div class="role-name">${role.name}</div>
+      <p class="role-desc">${role.description}</p>
+      <div class="role-perms">
+        ${role.perms.map(p => `<span class="perm-tag">${p}</span>`).join('')}
+      </div>
+      <button class="enter-btn" onclick="event.stopPropagation(); enterWorkbench('${role.id}')">
+        进入工作台
+        <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+function selectRole(id) {
+  selectedId = id;
+  render();
+
+  // Add ripple animation to selected card
+  const selectedCard = document.querySelector('.role-card.selected');
+  if (selectedCard) {
+    selectedCard.classList.add('just-selected');
+    setTimeout(() => selectedCard.classList.remove('just-selected'), 500);
+  }
+}
+
+function enterWorkbench(id) {
+  const role = roles.find(r => r.id === id);
+  if (!role) return;
+
+  // Animate the button press
+  const btn = event.currentTarget;
+  btn.style.transform = 'scale(0.95)';
+  btn.style.boxShadow = '0 0 0 rgba(22,93,255,0)';
+
+  setTimeout(() => {
+    btn.style.transform = '';
+    btn.style.boxShadow = '';
+
+    // Fade out the page
+    document.querySelector('.main-content').style.transition = 'opacity 0.3s, transform 0.3s';
+    document.querySelector('.main-content').style.opacity = '0';
+    document.querySelector('.main-content').style.transform = 'translateY(-10px)';
+
+    setTimeout(() => {
+      alert('即将进入 ' + role.name + ' 工作台\n路由路径：' + role.path);
+      document.querySelector('.main-content').style.opacity = '1';
+      document.querySelector('.main-content').style.transform = 'translateY(0)';
+    }, 300);
+  }, 150);
+}
+
+function backToLogin() {
+  alert('返回登录页面\n路由路径：/login');
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miracle · 角色选择</title>
+  <!-- Google Fonts: Orbitron 工业几何字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+  <!-- Element Plus CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+  <style>
+    /* ==================== Reset & Variables ==================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --miracle-primary: #165DFF;
+      --miracle-primary-light: #E8F3FF;
+      --miracle-primary-dark: #0E42D2;
+      --miracle-bg: #F7F8FA;
+      --miracle-card-bg: #FFFFFF;
+      --miracle-text-primary: #1D2129;
+      --miracle-text-secondary: #4E5969;
+      --miracle-text-tertiary: #86909C;
+      --miracle-border: #E5E6EB;
+      --miracle-shadow: rgba(22, 93, 255, 0.08);
+      --miracle-glow: rgba(22, 93, 255, 0.25);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== Page ==================== */
+    .role-select-page {
+      position: relative;
+      min-height: 100vh;
+      background: var(--miracle-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* 背景网格 — 模拟工程图纸纹理 */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(22, 93, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 93, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* 顶部径向光 */
+    .bg-radial {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(22, 93, 255, 0.05) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    /* ==================== Content ==================== */
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      padding: 48px 40px;
+    }
+
+    /* ==================== Header ==================== */
+    .page-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--miracle-primary);
+      text-transform: uppercase;
+    }
+
+    .brand-icon {
+      font-size: 10px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--miracle-text-primary);
+      margin: 0 0 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: var(--miracle-text-tertiary);
+      margin: 0;
+    }
+
+    /* ==================== Roles Grid ==================== */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 1100px) {
+      .roles-grid {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 600px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .roles-grid {
+        grid-template-columns: 1fr;
+        max-width: 320px;
+        margin: 0 auto;
+      }
+      .content-wrapper {
+        padding: 40px 20px;
+      }
+    }
+
+    /* ==================== Role Card ==================== */
+    .role-card {
+      position: relative;
+      background: var(--miracle-card-bg);
+      border: 1px solid var(--miracle-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: cardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .role-card:nth-child(1) { animation-delay: 200ms; }
+    .role-card:nth-child(2) { animation-delay: 280ms; }
+    .role-card:nth-child(3) { animation-delay: 360ms; }
+    .role-card:nth-child(4) { animation-delay: 440ms; }
+    .role-card:nth-child(5) { animation-delay: 520ms; }
+    .role-card:nth-child(6) { animation-delay: 600ms; }
+    .role-card:nth-child(7) { animation-delay: 680ms; }
+    .role-card:nth-child(8) { animation-delay: 760ms; }
+    .role-card:nth-child(9) { animation-delay: 840ms; }
+
+    @keyframes cardEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .role-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px var(--miracle-shadow), 0 4px 12px rgba(0, 0, 0, 0.04);
+      border-color: rgba(22, 93, 255, 0.2);
+    }
+
+    .role-card.is-selected {
+      border-color: var(--miracle-primary);
+      box-shadow: 0 0 0 2px var(--miracle-glow), 0 12px 40px var(--miracle-shadow);
+      transform: translateY(-4px);
+    }
+
+    /* 顶部光带 */
+    .card-light-bar {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--miracle-primary), transparent);
+      opacity: 0.35;
+      transition: opacity 0.3s ease;
+    }
+
+    .role-card:hover .card-light-bar,
+    .role-card.is-selected .card-light-bar {
+      opacity: 1;
+    }
+
+    /* 卡片主体 */
+    .card-body {
+      padding: 28px 24px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: var(--miracle-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      transition: all 0.3s ease;
+    }
+
+    .card-icon svg {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: var(--miracle-primary);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .role-card.is-selected .card-icon {
+      background: var(--miracle-primary);
+    }
+
+    .role-card.is-selected .card-icon svg {
+      stroke: #fff;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--miracle-text-primary);
+      margin: 0 0 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--miracle-text-tertiary);
+      margin: 0;
+    }
+
+    /* 卡片底部 */
+    .card-footer {
+      padding: 16px 24px 24px;
+    }
+
+    .enter-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--miracle-border);
+      background: #fff;
+      color: var(--miracle-text-secondary);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .enter-btn:hover {
+      border-color: var(--miracle-primary);
+      color: var(--miracle-primary);
+    }
+
+    .enter-btn.is-primary {
+      background: var(--miracle-primary);
+      border-color: var(--miracle-primary);
+      color: #fff;
+    }
+
+    .enter-btn.is-primary:hover {
+      background: var(--miracle-primary-dark);
+      border-color: var(--miracle-primary-dark);
+    }
+
+    .btn-arrow {
+      transition: transform 0.25s ease;
+      font-size: 12px;
+    }
+
+    .enter-btn:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    /* ==================== Footer ==================== */
+    .page-footer {
+      margin-top: 48px;
+      text-align: center;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--miracle-text-secondary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      padding: 12px 28px;
+      border-radius: 10px;
+      border: 1px solid var(--miracle-border);
+      background: var(--miracle-card-bg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .back-link:hover {
+      color: var(--miracle-primary);
+      border-color: rgba(22, 93, 255, 0.3);
+      background: var(--miracle-primary-light);
+      box-shadow: 0 4px 16px var(--miracle-shadow);
+      transform: translateY(-2px);
+    }
+
+    .back-link:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .back-link svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      transition: transform 0.3s ease;
+    }
+
+    .back-link:hover svg {
+      transform: translateX(-3px);
+    }
+
+    /* ==================== Toast Notification ==================== */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--miracle-text-primary);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="role-select-page">
+      <!-- 背景层 -->
+      <div class="bg-grid"></div>
+      <div class="bg-radial"></div>
+
+      <!-- 主内容 -->
+      <div class="content-wrapper">
+        <!-- 标题 -->
+        <header class="page-header">
+          <div class="brand-mark">
+            <span class="brand-icon">◆</span>
+            <span class="brand-text">MIRACLE</span>
+          </div>
+          <h1 class="page-title">选择您的工作角色</h1>
+          <p class="page-subtitle">请选择对应身份进入工作台</p>
+        </header>
+
+        <!-- 角色卡片 -->
+        <div class="roles-grid">
+          <div
+            v-for="(role, index) in roles"
+            :key="role.id"
+            class="role-card"
+            :class="{ 'is-selected': selectedRole === role.id }"
+            @click="selectRole(role.id)"
+          >
+            <div class="card-light-bar"></div>
+            <div class="card-body">
+              <div class="card-icon" v-html="role.svg"></div>
+              <h3 class="card-title">{{ role.name }}</h3>
+              <p class="card-desc">{{ role.desc }}</p>
+            </div>
+            <div class="card-footer">
+              <button
+                class="enter-btn"
+                :class="{ 'is-primary': selectedRole === role.id }"
+                @click.stop="enterWorkspace(role)"
+              >
+                进入工作台
+                <span class="btn-arrow">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部 -->
+        <footer class="page-footer">
+          <a class="back-link" @click="backToLogin">
+            <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>返回登录</span>
+          </a>
+        </footer>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" :class="{ 'is-visible': toast.visible }">{{ toast.message }}</div>
+    </div>
+  </div>
+
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp, ref, reactive } = Vue
+
+    createApp({
+      setup() {
+        const selectedRole = ref(null)
+        const toast = reactive({ visible: false, message: '' })
+
+        // 角色配置 — 可扩展
+        const roles = ref([
+          {
+            id: 'engineer',
+            name: '研发工程师',
+            desc: '参与整车研发设计，管理技术文档与工程任务，协同推进项目里程碑',
+            route: '/workspace/engineer',
+            svg: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'
+          },
+          {
+            id: 'pm',
+            name: '产品经理',
+            desc: '管理产品需求与版本规划，跟踪项目进度，协调跨部门资源',
+            route: '/workspace/pm',
+            svg: '<svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>'
+          },
+          {
+            id: 'tester',
+            name: '测试工程师',
+            desc: '执行测试验证与质量管控，管理测试用例，输出测试报告与缺陷追踪',
+            route: '/workspace/tester',
+            svg: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>'
+          },
+          {
+            id: 'admin',
+            name: '系统管理员',
+            desc: '平台配置与权限管理，维护系统运行状态，管理组织架构与用户账号',
+            route: '/workspace/admin',
+            svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68 1.65 1.65 0 0010 3.17V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>'
+          },
+          {
+            id: 'sc_owner',
+            name: '子系统负责人',
+            desc: '管理系统组件(SC)与子系统需求(SCR)，执行FR分配握手，维护信号交互与基线',
+            route: '/workspace/sc_owner',
+            svg: '<svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>'
+          },
+          {
+            id: 'safety',
+            name: '功能安全工程师',
+            desc: '管理功能安全需求(FUSA)，维护安全相关项分析，执行安全需求分配与追溯',
+            route: '/workspace/safety',
+            svg: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+          },
+          {
+            id: 'cicd',
+            name: '集成发布工程师',
+            desc: '管理持续集成与交付流水线，负责软件版本构建、LDI数据管理与发布部署',
+            route: '/workspace/cicd',
+            svg: '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="12" y1="2" x2="12" y2="22"/></svg>'
+          },
+          {
+            id: 'soa',
+            name: 'SOA架构师',
+            desc: '设计面向服务架构，管理SOA服务定义与IDL接口，维护服务通信契约与版本',
+            route: '/workspace/soa',
+            svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M12 10V8M7.5 7.5l3 3M16.5 7.5l-3 3M7.5 16.5l3-3M16.5 16.5l-3-3"/></svg>'
+          },
+          {
+            id: 'cybersec',
+            name: '网络安全工程师',
+            desc: '管理网络安全需求与威胁分析，维护安全文档结构，执行安全需求分配与评估',
+            route: '/workspace/cybersec',
+            svg: '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1"/></svg>'
+          }
+        ])
+
+        function selectRole(roleId) {
+          selectedRole.value = roleId
+        }
+
+        function showToast(msg) {
+          toast.message = msg
+          toast.visible = true
+          setTimeout(() => { toast.visible = false }, 2500)
+        }
+
+        function enterWorkspace(role) {
+          selectedRole.value = role.id
+          window.location.href = 'MiracleRoleDetail.html?role=' + role.id
+        }
+
+        function backToLogin() {
+          window.location.href = 'MiracleLogin.html'
+        }
+
+        return { roles, selectedRole, toast, selectRole, enterWorkspace, backToLogin }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
